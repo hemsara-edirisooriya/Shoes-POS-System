@@ -1,11 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><img src="" alt="">HEM.Shoes</title>
+    <title>HEM.Shoes</title>
+    <link rel="icon" type="image/png" href="asets/Hem%20Shoes_%20Step%20in%20Style.png">
+
+    <link rel="stylesheet" href="Style/style.css">
 </head>
+
 <body>
-    
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo">
+      <img src="asets/Hem%20Shoes_%20Step%20in%20Style.png" alt="HEM Shoes Logo">
+      <span>HEM<span class="brand-accent">.</span>Shoes<small>RETAIL POINT OF SALE</small></span>
+    </div>
+    <div class="header-actions">
+      <label class="currency-control" for="currencySelect">
+        <span>Currency</span>
+        <select id="currencySelect" aria-label="Display currency">
+          <option value="USD">USD · $</option>
+          <option value="LKR">LKR · Rs.</option>
+        </select>
+      </label>
+      <label class="rate-control" for="exchangeRate">
+        <span>1 USD =</span>
+        <input id="exchangeRate" type="number" min="0.01" step="0.01" value="300" aria-label="Sri Lankan rupees per US dollar">
+        <span>LKR</span>
+      </label>
+      <button id="fullscreenButton" class="fullscreen-button" type="button" aria-label="Enter fullscreen">⛶ <span>Fullscreen</span></button>
+    </div>
+  </header>
+
+  <div class="cats" id="cats"></div>
+
+  <div class="main">
+    <section>
+      <div class="section-head">
+        <div><span class="eyebrow">THE COLLECTION</span><h2>Choose products</h2></div>
+        <button id="addProductButton" type="button">+ Add product</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="side">
+      <div class="ohead"><span id="orderNo">Order No: 125125</span><button id="clearOrder" class="icon-button" type="button" title="Clear order" aria-label="Clear order">🗑</button></div>
+      <div class="items" id="items"></div>
+      <div class="sum">
+        <div><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+        <div><span id="discountLabel">Discount (0%)</span><span id="discount">$0.00</span></div>
+        <div><span id="taxLabel">Tax (2%)</span><span id="tax">$0.00</span></div>
+        <div class="t"><span>Total amount</span><b id="total">$0.00</b></div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="on" data-mode="quantity" type="button">Quantity</button>
+        <button data-mode="tax" type="button">Tax</button>
+        <button data-mode="discount" type="button">Discount</button>
+        <button data-mode="coupon" type="button">Coupon</button>
+      </div>
+      <div class="keys" id="keys"></div>
+      <div class="foot">
+        <button id="refundButton" type="button">Refund</button>
+        <button id="printBillButton" type="button">Print bill</button>
+        <button id="endSessionButton" type="button">End session</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog id="productDialog">
+  <form id="productForm">
+    <button class="dialog-close" type="button" id="closeProductDialog" aria-label="Close">×</button>
+    <h2>Add new product</h2>
+    <label>Product name
+      <input id="productName" type="text" required maxlength="80">
+    </label>
+    <label>Category
+      <select id="productCategory"></select>
+    </label>
+    <div class="form-row">
+      <label>Price
+        <input id="productPrice" type="number" min="0.01" step="0.01" required>
+        <small id="productPriceCurrency">USD · $</small>
+      </label>
+      <label>Stock
+        <input id="productStock" type="number" min="1" step="1" required>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Size
+        <input id="productSize" type="text" maxlength="20" required>
+      </label>
+      <label>Code
+        <input id="productCode" type="text" maxlength="30" required>
+      </label>
+    </div>
+    <button class="confirm-payment" type="submit">Add product</button>
+  </form>
+</dialog>
+
+<dialog id="paymentDialog">
+  <form method="dialog" id="paymentForm">
+    <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+    <h2>Complete payment</h2>
+    <p id="paymentAmount"></p>
+    <label>Payment method
+      <select id="paymentMethod">
+        <option>Cash</option>
+        <option>Card</option>
+        <option>Mobile Payment</option>
+      </select>
+    </label>
+    <label id="cashField">Cash received
+      <input id="cashReceived" type="number" min="0" step="0.01" inputmode="decimal">
+    </label>
+    <p id="changeAmount"></p>
+    <button id="confirmPayment" class="confirm-payment" value="confirm" type="submit">Confirm payment</button>
+  </form>
+</dialog>
+
+<div id="successMessage" class="success-message" role="status" aria-live="polite" aria-hidden="true">
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <p class="eyebrow">PAYMENT COMPLETE</p>
+  <h2>THANK YOU FOR YOUR PURCHASE!</h2>
+  <p>Your happiness is our success.</p>
+  <small>Have a wonderful day!</small>
+</div>
+
+<section id="printBill" aria-hidden="true"></section>
+
+<script src="js/app.js"></script>
 </body>
 </html>
