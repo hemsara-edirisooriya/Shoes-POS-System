@@ -54,14 +54,32 @@
         <div><span id="taxLabel">Tax (2%)</span><span id="tax">$0.00</span></div>
         <div class="t"><span>Total amount</span><b id="total">$0.00</b></div>
       </div>
-      <div class="tabs" id="tabs">
-        <button class="on" data-mode="quantity" type="button">Quantity</button>
-        <button data-mode="tax" type="button">Tax</button>
-        <button data-mode="discount" type="button">Discount</button>
-        <button data-mode="coupon" type="button">Coupon</button>
+      <section class="quantity-control" aria-labelledby="quantityHeading">
+        <div class="quantity-heading">
+          <div>
+            <span class="eyebrow">ITEM CONTROL</span>
+            <h2 id="quantityHeading">Quantity</h2>
+          </div>
+          <span id="selectedProductName" class="selected-product">Select an item</span>
+        </div>
+        <div class="quantity-row">
+          <button id="decreaseQuantity" class="quantity-step" type="button" aria-label="Decrease quantity" title="Decrease quantity" disabled>−</button>
+          <input id="quantityInput" type="number" min="1" step="1" inputmode="numeric" placeholder="—" aria-label="Selected product quantity" disabled>
+          <button id="increaseQuantity" class="quantity-step" type="button" aria-label="Increase quantity" title="Increase quantity" disabled>+</button>
+        </div>
+        <p class="quantity-hint">Enter quantity · Enter to confirm · ↑ / ↓ to adjust</p>
       </div>
-      <div class="keys" id="keys"></div>
+      <div class="order-adjustments" aria-label="Order adjustments">
+        <label>Tax %
+          <input id="taxInput" type="number" min="0" max="100" step="0.1" value="2" aria-label="Tax percentage">
+        </label>
+        <label>Discount %
+          <input id="discountInput" type="number" min="0" max="100" step="0.1" value="0" aria-label="Discount percentage">
+        </label>
+        <button id="couponToggle" type="button" aria-pressed="false">◇ Apply 5% coupon</button>
+      </div>
       <div class="foot">
+        <button id="openPaymentButton" type="button">Payment</button>
         <button id="refundButton" type="button">Refund</button>
         <button id="printBillButton" type="button">Print bill</button>
         <button id="endSessionButton" type="button">End session</button>

@@ -199,7 +199,7 @@ button {
 
 .main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(330px, 390px);
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 440px);
     align-items: start;
     gap: clamp(18px, 2.4vw, 34px);
 }
@@ -275,7 +275,7 @@ h2 {
 
 .img {
     display: grid;
-    height: clamp(108px, 11vw, 150px);
+    height: clamp(150px, 14vw, 205px);
     place-items: center;
     overflow: hidden;
     border: 1px solid #ffffff0d;
@@ -288,6 +288,13 @@ h2 {
     height: 92%;
     object-fit: contain;
     filter: drop-shadow(0 9px 8px #0008);
+}
+
+.img img.product-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: none;
 }
 
 .product-title {
@@ -359,7 +366,7 @@ h2 {
 .side {
     position: sticky;
     top: 12px;
-    padding: 16px;
+    padding: 20px;
     border: 1px solid var(--line);
     border-radius: 15px;
     background: var(--panel);
@@ -391,27 +398,32 @@ h2 {
 
 .items {
     display: grid;
-    max-height: min(230px, 28vh);
-    gap: 7px;
+    max-height: min(360px, 42vh);
+    gap: 9px;
     overflow-y: auto;
 }
 
 .it {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
-    padding: 7px;
+    padding: 9px;
     border: 1px solid #ffffff08;
     border-radius: 9px;
     background: var(--surface);
 }
 
+.it.selected {
+    border-color: #725393;
+    background: #1d1825;
+}
+
 .it .th {
     display: grid;
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
     place-items: center;
     overflow: hidden;
     border-radius: 7px;
@@ -428,7 +440,7 @@ h2 {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -436,7 +448,7 @@ h2 {
 
 .it small {
     color: var(--mute);
-    font-size: 9px;
+    font-size: 10px;
 }
 
 .it-actions {
@@ -447,8 +459,8 @@ h2 {
 }
 
 .it-actions button {
-    width: 24px;
-    height: 24px;
+    width: 27px;
+    height: 27px;
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 6px;
@@ -458,7 +470,7 @@ h2 {
 }
 
 .it-actions b {
-    min-width: 58px;
+    min-width: 66px;
     color: var(--ink);
     font-size: 10px;
     text-align: right;
@@ -501,64 +513,135 @@ h2 {
     font-size: 17px;
 }
 
-.tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 7px;
+.quantity-control {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #17151c, #111013);
 }
 
-.tabs button {
-    min-width: 0;
-    padding: 8px 3px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    background: var(--surface);
+.quantity-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.quantity-heading .eyebrow {
+    margin-bottom: 3px;
+    font-size: 8px;
+}
+
+.quantity-heading h2 {
+    font-size: 15px;
+}
+
+.selected-product {
+    max-width: 52%;
+    overflow: hidden;
     color: var(--mute);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.quantity-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+}
+
+.quantity-step,
+#quantityInput {
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+}
+
+.quantity-step {
+    color: var(--accent-bright);
     cursor: pointer;
+    font-size: 22px;
+    font-weight: 500;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.quantity-step:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+}
+
+.quantity-step:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+#quantityInput {
+    width: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.quantity-hint {
+    margin: 8px 0 0;
+    color: var(--mute);
+    font-size: 9px;
+    text-align: center;
+}
+
+.order-adjustments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.order-adjustments label {
+    display: grid;
+    gap: 5px;
+    color: var(--mute);
     font-size: 10px;
 }
 
-.tabs button.on {
-    border-color: #694391;
-    background: var(--accent-wash);
-    color: var(--accent-bright);
-}
-
-.keys {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-}
-
-.keys button {
-    height: 37px;
-    padding: 0;
+.order-adjustments input {
+    width: 100%;
+    height: 34px;
+    padding: 0 8px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 7px;
     background: var(--surface);
     color: var(--ink);
+}
+
+.order-adjustments button {
+    grid-column: 1 / -1;
+    min-height: 34px;
+    border: 1px solid #5b4770;
+    border-radius: 8px;
+    background: #211a2b;
+    color: var(--accent-bright);
     cursor: pointer;
-    font-size: 14px;
-    transition: background .14s ease;
+    font-size: 10px;
+    transition: background .16s ease, border-color .16s ease;
 }
 
-.keys button:hover {
-    background: var(--surface-raised);
-}
-
-.keys .pay {
-    grid-column: span 2;
-    border-color: transparent;
-    background: var(--accent);
-    color: #160b24;
-    font-size: 14px;
-    font-weight: 750;
+.order-adjustments button:hover,
+.order-adjustments button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-wash);
 }
 
 .foot {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 7px;
     margin-top: 11px;
 }
@@ -779,7 +862,7 @@ dialog::backdrop {
     }
 
     .items {
-        max-height: 240px;
+        max-height: 320px;
     }
 
     .grid {
@@ -787,7 +870,7 @@ dialog::backdrop {
     }
 
     .img {
-        height: 125px;
+        height: 155px;
     }
 }
 

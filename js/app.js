@@ -1,20 +1,19 @@
 
 var categories = ["All", "Sneakers", "Running", "Formal", "Sandals"];
 var products = [
-    { id: 1, name: "Urban Air Sneakers", category: "Sneakers", price: 89.99, stock: 18, image: "sneakers1.jpg", color: "#a3c4f3", code: "HS-1001", size: "40" },
-    { id: 2, name: "Street Runner Pro", category: "Running", price: 74.50, stock: 24, image: "running2.jpg", color: "#f6a578", code: "HS-1002", size: "41" },
-    { id: 3, name: "Classic Leather Oxford", category: "Formal", price: 120.00, stock: 10, image: "formal3.jpg", color: "#c9cdd3", code: "HS-1003", size: "42" },
-    { id: 4, name: "Coastal Slide", category: "Sandals", price: 39.99, stock: 30, image: "sandals4.jpg", color: "#e9b23a", code: "HS-1004", size: "40" },
-    { id: 5, name: "Tempo Sprint", category: "Running", price: 95.25, stock: 15, image: "running5.jpg", color: "#b9cdea", code: "HS-1005", size: "43" },
-    { id: 6, name: "Everyday Canvas", category: "Sneakers", price: 55.00, stock: 22, image: "sneakers6.jpg", color: "#e8a0a0", code: "HS-1006", size: "39" },
-    { id: 7, name: "Executive Derby", category: "Formal", price: 135.50, stock: 8, color: "#8fa9cf", code: "HS-1007", size: "42" },
-    { id: 8, name: "Summer Comfort", category: "Sandals", price: 48.75, stock: 26, color: "#d98f5a", code: "HS-1008", size: "41" }
+    { id: 1, name: "Urban Air Sneakers", category: "Sneakers", price: 89.99, stock: 18, image: "assets/img/Urban Air Sneakers.jpg", color: "#a3c4f3", code: "HS-1001", size: "40" },
+    { id: 2, name: "Street Runner Pro", category: "Running", price: 74.50, stock: 24,image: "assets/img/Street Runner Pro (2).jpg", color: "#f6a578", code: "HS-1002", size: "41" },
+    { id: 3, name: "Classic Leather Oxford", category: "Formal", price: 120.00, stock: 10,image: "assets/img/Classic Leather Oxford.jpg", color: "#c9cdd3", code: "HS-1003", size: "42" },
+    { id: 4, name: "Coastal Slide", category: "Sandals", price: 39.99, stock: 30,image: "assets/img/Coastal Slide.jpg", color: "#e9b23a", code: "HS-1004", size: "40" },
+    { id: 5, name: "Tempo Sprint", category: "Running", price: 95.25, stock: 15,image: "assets/img/Tempo Sprint.jpg", color: "#b9cdea", code: "HS-1005", size: "43" },
+    { id: 6, name: "Everyday Canvas", category: "Sneakers", price: 55.00, stock: 22,image: "assets/img/Everyday Canvas.jpg", color: "#e8a0a0", code: "HS-1006", size: "39" },
+    { id: 7, name: "Executive Derby", category: "Formal", price: 135.50, stock: 8,image: "assets/img/Executive Derby.jpg", color: "#8fa9cf", code: "HS-1007", size: "42" },
+    { id: 8, name: "Summer Comfort", category: "Sandals", price: 48.75, stock: 26,image: "assets/img/Summer Comfort.jpg", color: "#d98f5a", code: "HS-1008", size: "41" }
 ];
 
 var cart = [];
 var activeCategory = "All";
-var activeMode = "quantity";
-var keypadValue = "";
+var selectedCartProductId = null;
 var taxRate = 0.02;
 var discountRate = 0;
 var couponRate = 0;
@@ -26,12 +25,17 @@ var successMessageTimer;
 var categoryEl = document.getElementById("cats");
 var gridEl = document.getElementById("grid");
 var itemsEl = document.getElementById("items");
-var keypadEl = document.getElementById("keys");
 var paymentDialog = document.getElementById("paymentDialog");
 var productDialog = document.getElementById("productDialog");
 var printBillEl = document.getElementById("printBill");
 var currencySelect = document.getElementById("currencySelect");
 var exchangeRateInput = document.getElementById("exchangeRate");
+var quantityInput = document.getElementById("quantityInput");
+var decreaseQuantityButton = document.getElementById("decreaseQuantity");
+var increaseQuantityButton = document.getElementById("increaseQuantity");
+var taxInput = document.getElementById("taxInput");
+var discountInput = document.getElementById("discountInput");
+var couponToggle = document.getElementById("couponToggle");
 
 function money(value) {
     var displayedValue = toDisplayCurrency(value);
@@ -63,6 +67,10 @@ function escapeHTML(value) {
 }
 
 function getIconHTML(product) {
+    if (product.image) {
+        return '<img class="product-photo" src="' + encodeURI(product.image) + '" alt="' + escapeHTML(product.name) + '">';
+    }
+
     var illustration;
     if (product.category === "Sandals") {
         illustration = '<path d="M92 177c7-23 13-65 12-106-1-18 17-28 31-16 20 17 38 39 61 47 28 10 54 7 70 27 9 11 8 30-7 38-37 20-112 28-167 26z" fill="' + product.color + '" stroke="#f4f0ff" stroke-width="7" stroke-linejoin="round"/><path d="m122 65 37 81m42-50-19 56m-13-59 28 14" fill="none" stroke="#f4f0ff" stroke-width="10" stroke-linecap="round"/>';
@@ -127,17 +135,37 @@ function addToCart(productId) {
     } else {
         cart.push({ id: product.id, quantity: 1 });
     }
+    selectedCartProductId = productId;
     renderCart();
 }
 
 function changeQuantity(productId, amount) {
     var product = products.find(function(item) { return item.id === productId; });
     var item = cart.find(function(entry) { return entry.id === productId; });
-    if (!item) return;
+    if (!product || !item) return;
+    selectedCartProductId = productId;
     item.quantity += amount;
     if (item.quantity > product.stock) item.quantity = product.stock;
-    if (item.quantity <= 0) cart = cart.filter(function(entry) { return entry.id !== productId; });
+    if (item.quantity <= 0) {
+        cart = cart.filter(function(entry) { return entry.id !== productId; });
+        selectedCartProductId = cart.length ? cart[cart.length - 1].id : null;
+    }
     renderCart();
+}
+
+function setSelectedQuantity(value) {
+    var entry = cart.find(function(item) { return item.id === selectedCartProductId; });
+    var product = products.find(function(item) { return item.id === selectedCartProductId; });
+    var quantity = Number(value);
+    if (!entry || !product || !Number.isInteger(quantity) || quantity < 1) return false;
+    entry.quantity = Math.min(quantity, product.stock);
+    renderCart();
+    return true;
+}
+
+function adjustSelectedQuantity(amount) {
+    if (selectedCartProductId === null) return;
+    changeQuantity(selectedCartProductId, amount);
 }
 
 function getTotals() {
@@ -160,7 +188,7 @@ function renderCart() {
     cart.forEach(function(entry) {
         var product = products.find(function(item) { return item.id === entry.id; });
         var line = document.createElement("div");
-        line.className = "it";
+        line.className = "it" + (entry.id === selectedCartProductId ? " selected" : "");
         line.innerHTML =
             '<div class="th" style="background:' + product.color + '">' + getIconHTML(product) + "</div>" +
             "<div>" + escapeHTML(product.name) + "<br>" +
@@ -172,8 +200,22 @@ function renderCart() {
             "</div>";
         line.querySelector('[data-action="minus"]').addEventListener("click", function() { changeQuantity(entry.id, -1); });
         line.querySelector('[data-action="plus"]').addEventListener("click", function() { changeQuantity(entry.id, 1); });
+        line.addEventListener("click", function(event) {
+            if (event.target.closest("button")) return;
+            selectedCartProductId = entry.id;
+            renderCart();
+        });
         itemsEl.appendChild(line);
     });
+
+    var selectedEntry = cart.find(function(entry) { return entry.id === selectedCartProductId; });
+    var selectedProduct = products.find(function(product) { return product.id === selectedCartProductId; });
+    quantityInput.disabled = !selectedEntry;
+    decreaseQuantityButton.disabled = !selectedEntry;
+    increaseQuantityButton.disabled = !selectedEntry || selectedEntry.quantity >= selectedProduct.stock;
+    quantityInput.value = selectedEntry ? selectedEntry.quantity : "";
+    document.getElementById("selectedProductName").textContent =
+        selectedProduct ? selectedProduct.name : "Select an item";
 
     var totals = getTotals();
     document.getElementById("subtotal").textContent = money(totals.subtotal);
@@ -203,6 +245,9 @@ function deleteProduct(productId) {
     if (!window.confirm(message)) return;
     products = products.filter(function(item) { return item.id !== productId; });
     cart = cart.filter(function(item) { return item.id !== productId; });
+    if (selectedCartProductId === productId) {
+        selectedCartProductId = cart.length ? cart[cart.length - 1].id : null;
+    }
     renderCategories();
     renderProducts();
     renderCart();
@@ -217,52 +262,6 @@ function showSuccessMessage() {
         message.classList.remove("visible");
         message.setAttribute("aria-hidden", "true");
     }, 4200);
-}
-
-function renderKeypad() {
-    keypadEl.innerHTML = "";
-    "7 8 9 C 4 5 6 C 1 2 3 + 0 00 .".split(" ").forEach(function(value) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.textContent = value === "C" ? "C" : value;
-        button.addEventListener("click", function() { keypadPress(value); });
-        keypadEl.appendChild(button);
-    });
-    var payButton = document.createElement("button");
-    payButton.type = "button";
-    payButton.className = "pay";
-    payButton.textContent = "Payment";
-    payButton.addEventListener("click", openPayment);
-    keypadEl.appendChild(payButton);
-}
-
-function keypadPress(value) {
-    if (value === "C") {
-        keypadValue = "";
-    } else if (value === "+" || value === "-" ) {
-        return;
-    } else if (keypadValue.length < 6) {
-        keypadValue += value;
-    }
-
-    var number = parseFloat(keypadValue) || 0;
-    if (activeMode === "quantity") {
-        var selected = cart[cart.length - 1];
-        if (selected && keypadValue !== "") {
-            var product = products.find(function(item) { return item.id === selected.id; });
-            selected.quantity = Math.max(1, Math.min(product.stock, parseInt(keypadValue, 10) || 1));
-            renderCart();
-        }
-    } else if (activeMode === "tax") {
-        taxRate = Math.min(number, 100) / 100;
-        renderCart();
-    } else if (activeMode === "discount") {
-        discountRate = Math.min(number, 100) / 100;
-        renderCart();
-    } else if (activeMode === "coupon") {
-        couponRate = number > 0 ? 0.05 : 0;
-        renderCart();
-    }
 }
 
 function openPayment() {
@@ -321,14 +320,64 @@ function printCurrentBill() {
     window.print();
 }
 
-document.getElementById("tabs").addEventListener("click", function(event) {
-    if (!event.target.matches("button")) return;
-    document.querySelectorAll(".tabs button").forEach(function(button) {
-        button.classList.remove("on");
+decreaseQuantityButton.addEventListener("click", function() {
+    adjustSelectedQuantity(-1);
+});
+increaseQuantityButton.addEventListener("click", function() {
+    adjustSelectedQuantity(1);
+});
+quantityInput.addEventListener("input", function() {
+    if (quantityInput.value !== "" && quantityInput.validity.valid) {
+        setSelectedQuantity(quantityInput.valueAsNumber);
+    }
+});
+quantityInput.addEventListener("change", function() {
+    if (!quantityInput.validity.valid || !setSelectedQuantity(quantityInput.valueAsNumber)) {
+        renderCart();
+    }
+});
+quantityInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        if (!quantityInput.validity.valid || !setSelectedQuantity(quantityInput.valueAsNumber)) {
+            renderCart();
+        }
+    } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        adjustSelectedQuantity(1);
+    } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        adjustSelectedQuantity(-1);
+    }
+});
+
+function bindPercentageInput(input, getRate, setRate) {
+    function applyValue() {
+        var value = input.value.trim() ? Number(input.value) : NaN;
+        if (!Number.isFinite(value) || value < 0 || value > 100) return false;
+        setRate(value / 100);
+        renderCart();
+        return true;
+    }
+
+    input.addEventListener("input", applyValue);
+    input.addEventListener("change", function() {
+        if (!applyValue()) input.value = (getRate() * 100).toString();
     });
-    event.target.classList.add("on");
-    activeMode = event.target.dataset.mode;
-    keypadValue = "";
+}
+
+bindPercentageInput(taxInput, function() { return taxRate; }, function(rate) {
+    taxRate = rate;
+});
+bindPercentageInput(discountInput, function() { return discountRate; }, function(rate) {
+    discountRate = rate;
+});
+
+couponToggle.addEventListener("click", function() {
+    couponRate = couponRate ? 0 : 0.05;
+    couponToggle.setAttribute("aria-pressed", couponRate ? "true" : "false");
+    couponToggle.textContent = couponRate ? "✓ 5% coupon applied" : "◇ Apply 5% coupon";
+    renderCart();
 });
 
 document.getElementById("paymentMethod").addEventListener("change", function(event) {
@@ -336,6 +385,7 @@ document.getElementById("paymentMethod").addEventListener("change", function(eve
         event.target.value === "Cash" ? "grid" : "none";
 });
 document.getElementById("cashReceived").addEventListener("input", updateChange);
+document.getElementById("openPaymentButton").addEventListener("click", openPayment);
 
 document.getElementById("paymentForm").addEventListener("submit", function(event) {
     event.preventDefault();
@@ -362,10 +412,14 @@ document.getElementById("paymentForm").addEventListener("submit", function(event
 
 function clearOrder(incrementOrder) {
     cart = [];
+    selectedCartProductId = null;
     discountRate = 0;
     couponRate = 0;
     taxRate = 0.02;
-    keypadValue = "";
+    taxInput.value = "2";
+    discountInput.value = "0";
+    couponToggle.setAttribute("aria-pressed", "false");
+    couponToggle.textContent = "◇ Apply 5% coupon";
     if (incrementOrder) {
         orderNumber++;
         document.getElementById("orderNo").textContent = "Order No: " + orderNumber;
@@ -496,4 +550,3 @@ document.addEventListener("fullscreenchange", function() {
 renderCategories();
 renderProducts();
 renderCart();
-renderKeypad();
